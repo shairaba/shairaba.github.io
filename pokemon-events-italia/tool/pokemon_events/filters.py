@@ -1,4 +1,4 @@
-"""Italy-wide address matching and region derivation.
+"""Italy + Switzerland address matching and region derivation.
 
 The API has no country/region filter param - it only takes a lat/long +
 range (km) radius, so a search wide enough to cover all of Italy can also
@@ -14,6 +14,13 @@ ended in ", IT"/", ITALY" even when the region/province portion was
 missing, misspelled, or a placeholder ("ITALIA", "---------") - a data
 quality issue on the source's end that made region-based inclusion
 unreliable as a filter, even though the country marker alone was solid.
+
+Switzerland is covered too, with every Swiss event stored under the single
+region "SVIZZERA". Swiss addresses come in two observed formats - "<street>,
+<city>, TI 6900, CH" and "<street>, 6900 <city>, SWITZERLAND" - and are
+recognized by that trailing marker *before* any Italian province matching,
+since several canton codes collide with Italian province codes (GE, LU,
+BS, SO, AR, ...).
 
 `region_from_address` is separate best-effort enrichment (not a gate) for
 the stored `region` field - three formats observed, all handled:
@@ -134,6 +141,17 @@ _TRAILING_COUNTRY_RE = re.compile(r",?\s*(?:ITALY|IT)\s*\Z")
 _TWO_LETTER_TOKEN_RE = re.compile(r"\b([A-Z]{2})\b")
 
 
+_TRAILING_SWISS_RE = re.compile(r",?\s*(?:SWITZERLAND|CH)\s*\Z")
+
+SWITZERLAND_REGION = "SVIZZERA"
+
+
+def is_switzerland(full_address: str | None) -> bool:
+    if not full_address:
+        return False
+    return bool(_TRAILING_SWISS_RE.search(full_address.upper().strip()))
+
+
 def matches_italy(full_address: str | None) -> bool:
     """True if the address ends in the Italy country marker. Deliberately
     simple - see the module docstring for why a region/province-based
@@ -141,6 +159,11 @@ def matches_italy(full_address: str | None) -> bool:
     if not full_address:
         return False
     return bool(_TRAILING_COUNTRY_RE.search(full_address.upper().strip()))
+
+
+def matches_coverage(full_address: str | None) -> bool:
+    """True for every address the site covers: Italy or Switzerland."""
+    return matches_italy(full_address) or is_switzerland(full_address)
 
 
 def _without_street_segment(full_address: str) -> str:
@@ -175,6 +198,8 @@ def region_from_address(full_address: str | None) -> str | None:
     fine and expected."""
     if not full_address:
         return None
+    if is_switzerland(full_address):
+        return SWITZERLAND_REGION
 
     # Matched only against the address *minus its first (street) segment*,
     # same as the province-name check below it - a region name can appear in

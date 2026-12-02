@@ -70,3 +70,31 @@ def ensure_profile(dest_dir: Path) -> Path:
     if not (dest_dir / REAL_PROFILE_NAME / "Cookies").exists():
         refresh_profile(dest_dir)
     return dest_dir
+
+
+_SESSION_RESTORE_ENTRIES = [
+    "Sessions",
+    "Sessions_Encrypted",
+    "Session Storage",
+    "Current Session",
+    "Current Tabs",
+    "Last Session",
+    "Last Tabs",
+]
+
+
+def clear_session_restore(dest_dir: Path) -> None:
+    """Delete saved tabs so Chrome starts with a single blank page.
+
+    Each run leaves its tabs (often dozens of events.pokemon.com error
+    pages) in the profile, and Chrome restores them on the next launch.
+    playwright-stealth injects its script into every open page, and with
+    that many restored tabs Chrome 158 crashes ("Target crashed").
+    Cookies and Local Storage - the state that matters - are untouched."""
+    profile = dest_dir / REAL_PROFILE_NAME
+    for name in _SESSION_RESTORE_ENTRIES:
+        target = profile / name
+        if target.is_dir():
+            shutil.rmtree(target, ignore_errors=True)
+        elif target.exists():
+            target.unlink(missing_ok=True)

@@ -19,12 +19,14 @@ different product filters) without re-navigating - verified live.
 
 from __future__ import annotations
 
+import sys
 import time
 import urllib.parse
 from dataclasses import dataclass
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from playwright_stealth import Stealth
 
 from . import chrome_profile
 
@@ -84,6 +86,7 @@ class PokemonEventLocatorClient:
 
     def __enter__(self) -> "PokemonEventLocatorClient":
         chrome_profile.ensure_profile(self.profile_dir)
+        chrome_profile.clear_session_restore(self.profile_dir)
         self._playwright = sync_playwright().start()
         self._context = self._playwright.chromium.launch_persistent_context(
             str(self.profile_dir),
@@ -92,6 +95,22 @@ class PokemonEventLocatorClient:
             geolocation={"latitude": 45.4642, "longitude": 9.1900},
             permissions=["geolocation"],
         )
+        # Playwright/CDP-driven Chrome sets navigator.webdriver=true and
+        # carries other automation fingerprints regardless of profile or
+        # host OS - unrelated to profile authenticity, and a plausible
+        # explanation for 403s that only show up on the data API call
+        # (not the page-load cookie check). Overridden as macOS/it-IT, not
+        # the library's Windows/en-US defaults, since a platform override
+        # that contradicts the real underlying OS (this is genuinely
+        # running on macOS via channel="chrome") is its own inconsistency
+        # signal - real Chrome running on Linux (e.g. Apify) keeps the
+        # library's Linux-appropriate default instead.
+        stealth_kwargs = {
+            "navigator_languages_override": ("it-IT", "it"),
+        }
+        if sys.platform == "darwin":
+            stealth_kwargs["navigator_platform_override"] = "MacIntel"
+        Stealth(**stealth_kwargs).apply_stealth_sync(self._context)
         self._page = self._context.pages[0] if self._context.pages else self._context.new_page()
         return self
 

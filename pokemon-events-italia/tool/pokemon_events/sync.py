@@ -41,12 +41,24 @@ QUERY_DELAY_SECONDS = 1.5
 
 GAME_FILTERS = ["vg", "tcg", "pgo"]
 
-# One anchor point per major metro area - together these cover all 20
-# Italian regions at a 150km radius with comfortable overlap. A few
-# (Bolzano, Trieste) sit close to a border on purpose, since a smaller
-# radius from those anchors would otherwise leave a gap at the edge of the
-# country - matches_italy() filters out whatever spillover into
-# Switzerland/Austria/France/Slovenia that causes.
+# One anchor point per major metro area, together covering all 20 Italian
+# regions at a 150km radius with comfortable overlap - verified by
+# computing every point's distance to every other regional capital/major
+# city, not just eyeballing the map. A few (Bolzano, Trieste) sit close to
+# a border on purpose, since a smaller radius from those anchors would
+# otherwise leave a gap at the edge of the country - matches_italy()
+# filters out whatever spillover into Switzerland/Austria/France/Slovenia
+# that causes.
+#
+# Pescara/Ancona/Sassari were added after a real gap surfaced live: a
+# Montesilvano (Pescara/Abruzzo) store's events were entirely missing from
+# the site, traced to Montesilvano sitting 152km from Roma and 184km from
+# Napoli - just outside 150km from *every* original anchor. The same
+# distance check that caught it also found the same blind spot along the
+# rest of the central Adriatic coast (Marche, closest original anchor
+# Firenze at 183km) and northern Sardinia (closest original anchor
+# Cagliari at 174km) - all three added here, not just the one that got
+# reported.
 ITALY_SEARCH_POINTS = [
     ("Milano", "45.4642", "9.1900"),
     ("Torino", "45.0703", "7.6869"),
@@ -55,13 +67,23 @@ ITALY_SEARCH_POINTS = [
     ("Venezia", "45.4408", "12.3155"),
     ("Bolzano", "46.4983", "11.3548"),
     ("Firenze", "43.7696", "11.2558"),
+    ("Ancona", "43.6158", "13.5189"),
     ("Roma", "41.9028", "12.4964"),
+    ("Pescara", "42.4643", "14.2142"),
     ("Napoli", "40.8518", "14.2681"),
     ("Bari", "41.1171", "16.8719"),
     ("Reggio Calabria", "38.1113", "15.6619"),
     ("Palermo", "38.1157", "13.3615"),
     ("Catania", "37.5079", "15.0830"),
     ("Cagliari", "39.2238", "9.1217"),
+    ("Sassari", "40.7259", "8.5590"),
+    # Switzerland: these three plus Milano (Ticino) and Bolzano (eastern
+    # Graubünden) put every Swiss town within 150km of some anchor -
+    # checked against towns at each corner of the country (Basel,
+    # Schaffhausen, St. Gallen, Chur, St. Moritz, Zermatt, Genève, Jura).
+    ("Zürich", "47.3769", "8.5417"),
+    ("Bern", "46.9480", "7.4474"),
+    ("Genève", "46.2044", "6.1432"),
 ]
 
 
@@ -107,7 +129,7 @@ def fetch_italy_events(
                     normalized = api.normalize_event(raw)
                     if normalized is None:
                         continue
-                    if not filters.matches_italy(normalized["full_address"]):
+                    if not filters.matches_coverage(normalized["full_address"]):
                         continue
                     all_normalized[normalized["guid"]] = normalized
                     kept += 1
@@ -138,7 +160,7 @@ def cmd_run(args) -> None:
         headless=args.headless,
         search_points=search_points,
     )
-    print(f"Kept {len(events)} events after filtering to Italy.")
+    print(f"Kept {len(events)} events after filtering to Italy and Switzerland.")
 
     store_path = Path(args.out)
     data = store.load_store(store_path)

@@ -5,7 +5,10 @@
     "buildTag": "latest",
     "defaultRunOptions": {
         "build": "latest",
-        "timeoutSecs": 300,
-        "memoryMbytes": 4096
+        "timeoutSecs": 3600,
+        "memoryMbytes": 1024
+    },
+    "environmentVariables": {
+        "GITHUB_TOKEN": "@GITHUB_TOKEN"
     }
 }

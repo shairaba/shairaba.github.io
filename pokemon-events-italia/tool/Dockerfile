@@ -6,7 +6,7 @@
 FROM python:3.12-slim-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        wget gnupg ca-certificates xvfb xauth \
+        wget gnupg ca-certificates xvfb xauth libatomic1 \
     && wget -q -O /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
     && apt-get install -y --no-install-recommends /tmp/chrome.deb \
     && rm /tmp/chrome.deb \
@@ -21,9 +21,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 RUN chmod +x entrypoint.sh
 
-# First deploy is a single lightweight `inspect` call (no store writes) -
-# proving the transplanted profile survives on Apify's infrastructure at
-# all is the open question worth answering before building a daily
-# `cli.py run` schedule on top of it.
+# apify_publish.py downloads the real published store as its baseline,
+# runs the full nationwide sync, and (if GITHUB_TOKEN is set) publishes
+# the result straight back to GitHub - no git clone/commit inside the
+# container, just one authenticated PUT of the file that changed.
 ENTRYPOINT ["./entrypoint.sh"]
-CMD ["python3", "cli.py", "inspect"]
+CMD ["python3", "apify_publish.py"]

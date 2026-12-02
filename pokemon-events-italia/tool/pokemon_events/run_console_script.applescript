@@ -15,7 +15,6 @@ on run argv
             make new window
         end if
         set targetTab to make new tab at end of tabs of front window with properties {URL:targetURL}
-        set active tab index of front window to (index of targetTab)
 
         repeat 60 times
             if not (loading of targetTab) then exit repeat

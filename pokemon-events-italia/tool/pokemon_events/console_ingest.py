@@ -27,7 +27,7 @@ def normalize_and_filter(raw_response: dict) -> list[dict]:
         event = api.normalize_event(raw)
         if event is None:
             continue
-        if not filters.matches_italy(event["full_address"]):
+        if not filters.matches_coverage(event["full_address"]):
             continue
         normalized.append(event)
     return normalized
