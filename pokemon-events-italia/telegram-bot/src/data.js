@@ -27,6 +27,7 @@ export const REGION_LABELS = {
   "CALABRIA": "Calabria",
   "SICILIA": "Sicilia",
   "SARDEGNA": "Sardegna",
+  "SVIZZERA": "Svizzera",
 };
 export const REGION_KEYS = Object.keys(REGION_LABELS);
 

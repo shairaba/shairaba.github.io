@@ -193,7 +193,7 @@ async function handleMessage(env, message) {
       await sendMessage(
         env,
         chatId,
-        "👋 Ciao! Ti invierò un riepilogo giornaliero dei nuovi eventi Pokémon (VGC/GCC/GO) in Italia che corrispondono ai tuoi filtri.\n\n" +
+        "👋 Ciao! Ti invierò un riepilogo giornaliero dei nuovi eventi Pokémon (VGC/GCC/GO) in Italia e Svizzera che corrispondono ai tuoi filtri.\n\n" +
           "Per impostazione predefinita ricevi aggiornamenti per <b>tutte</b> le regioni, i tipi di evento e i giochi.\n\n" +
           "Usa /settings per personalizzare i filtri, /stop per annullare l'iscrizione."
       );

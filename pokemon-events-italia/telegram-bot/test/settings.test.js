@@ -28,7 +28,7 @@ test("regionMenuView marks every region checked by default", () => {
   const view = regionMenuView(defaultPrefs());
   const buttons = view.reply_markup.inline_keyboard.flat();
   const regionButtons = buttons.filter((b) => b.callback_data.startsWith("tgl:region:"));
-  assert.equal(regionButtons.length, 20);
+  assert.equal(regionButtons.length, 21); // 20 Italian regions + Svizzera
   assert.ok(regionButtons.every((b) => b.text.startsWith("✅")));
 });
 
