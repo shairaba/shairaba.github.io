@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pok&eacute;mon Event Locator but better</title>
-  <meta name="description" content="Cerca i prossimi eventi Pok&eacute;mon ufficiali (VGC, GCC, GO) in tutta Italia: elenco, calendario e mappa, con tutti i dettagli.">
+  <meta name="description" content="Cerca i prossimi eventi Pok&eacute;mon ufficiali (VGC, GCC, GO) in Italia e Svizzera: elenco, calendario e mappa, con tutti i dettagli.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://shairaba.github.io/pokemon-events-italia/">
   <meta property="og:title" content="Pok&eacute;mon Event Locator but better">
-  <meta property="og:description" content="Cerca i prossimi eventi Pok&eacute;mon ufficiali (VGC, GCC, GO) in tutta Italia: elenco, calendario e mappa, con tutti i dettagli.">
+  <meta property="og:description" content="Cerca i prossimi eventi Pok&eacute;mon ufficiali (VGC, GCC, GO) in Italia e Svizzera: elenco, calendario e mappa, con tutti i dettagli.">
   <meta property="og:image" content="https://shairaba.github.io/pokemon-events-italia/social-preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="it_IT">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Pok&eacute;mon Event Locator but better">
-  <meta name="twitter:description" content="Cerca i prossimi eventi Pok&eacute;mon ufficiali (VGC, GCC, GO) in tutta Italia: elenco, calendario e mappa, con tutti i dettagli.">
+  <meta name="twitter:description" content="Cerca i prossimi eventi Pok&eacute;mon ufficiali (VGC, GCC, GO) in Italia e Svizzera: elenco, calendario e mappa, con tutti i dettagli.">
   <meta name="twitter:image" content="https://shairaba.github.io/pokemon-events-italia/social-preview.png">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -49,7 +49,7 @@
       <img class="logo" src="logo.svg" alt="Pok&eacute;mon Event Locator but better">
       <div class="brand-text">
         <span class="brand">Pok&eacute;mon Event Locator but better</span>
-        <span class="brand-tagline" data-i18n="brandTagline">Eventi VGC, GCC e GO in Italia</span>
+        <span class="brand-tagline" data-i18n="brandTagline">Eventi VGC, GCC e GO in Italia e Svizzera</span>
       </div>
     </div>
     <div class="topbar-controls">
@@ -79,7 +79,7 @@
     </div>
   </header>
   <main class="container">
-    <h1 data-i18n="heading">Prossimi eventi Pok&eacute;mon in Italia</h1>
+    <h1 data-i18n="heading">Prossimi eventi Pok&eacute;mon in Italia e Svizzera</h1>
     <p class="lede meta" id="meta-note">Caricamento&hellip;</p>
 
     <form class="filter-bar" id="filter-form">
@@ -211,7 +211,7 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
     integrity="sha256-Hk4dIpcqOSb0hZjgyvFOP+cEmDXUKKNE/tT542ZbNQg=" crossorigin=""></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
   <script>
     let allEvents = [];
     let calYear, calMonth, calSelectedKey;
@@ -395,10 +395,10 @@
 
     function renderMap(filtered) {
       if (!map) {
-        // Centered/zoomed for all of Italy, not any one region - a fixed
-        // point+zoom tuned for Lombardy alone left the rest of the country
-        // off-screen once coverage went nationwide.
-        map = L.map("map").setView([42.5, 12.5], 6);
+        // Centered/zoomed for all of Italy plus Switzerland, not any one
+        // region - a fixed point+zoom tuned for Lombardy alone left the
+        // rest of the country off-screen once coverage went nationwide.
+        map = L.map("map").setView([42.8, 11.5], 6);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -834,8 +834,9 @@
       initCalendarDefaults(allEvents);
 
       const regionSelect = document.getElementById("region");
+      // Italian regions alphabetically, then Svizzera last as its own country.
       const regions = [...new Set(allEvents.map((e) => e.region).filter(Boolean))].sort((a, b) =>
-        a.localeCompare(b, "it")
+        (a === "SVIZZERA") - (b === "SVIZZERA") || a.localeCompare(b, "it")
       );
       regions.forEach((r) => {
         const opt = document.createElement("option");

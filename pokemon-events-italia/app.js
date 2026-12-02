@@ -10,9 +10,9 @@ const TRANSLATIONS = {
   it: {
     locale: "it-IT",
     brand: "Pokémon Event Locator but better",
-    brandTagline: "Eventi VGC, GCC e GO in Italia",
-    heading: "Prossimi eventi Pokémon in Italia",
-    metaCount: (n) => `${n} eventi attivi in Italia.`,
+    brandTagline: "Eventi VGC, GCC e GO in Italia e Svizzera",
+    heading: "Prossimi eventi Pokémon in Italia e Svizzera",
+    metaCount: (n) => `${n} eventi attivi in Italia e Svizzera.`,
     types: "Tipo",
     typeCup: "Coppa di Lega",
     typeChallenge: "Sfida di Lega",
@@ -92,9 +92,9 @@ const TRANSLATIONS = {
   en: {
     locale: "en-US",
     brand: "Pokémon Event Locator but better",
-    brandTagline: "VGC, TCG and GO events in Italy",
-    heading: "Upcoming Pokémon events in Italy",
-    metaCount: (n) => `${n} active events in Italy.`,
+    brandTagline: "VGC, TCG and GO events in Italy and Switzerland",
+    heading: "Upcoming Pokémon events in Italy and Switzerland",
+    metaCount: (n) => `${n} active events in Italy and Switzerland.`,
     types: "Type",
     typeCup: "League Cup",
     typeChallenge: "League Challenge",
@@ -526,7 +526,8 @@ function initBackToTop() {
   btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 }
 
-/* Proper display casing for the 20 Italian regions - the stored `region`
+/* Proper display casing for the 20 Italian regions (plus SVIZZERA, the
+   single entry every Swiss event is stored under) - the stored `region`
    field is always plain uppercase (see tool/pokemon_events/filters.py), and
    a generic "capitalize the first letter, lowercase the rest" doesn't work
    for multi-word/hyphenated names (would give "Emilia-romagna",
@@ -552,6 +553,7 @@ const REGION_LABELS = {
   "CALABRIA": "Calabria",
   "SICILIA": "Sicilia",
   "SARDEGNA": "Sardegna",
+  "SVIZZERA": "Svizzera",
 };
 
 function regionLabel(region) {
